@@ -1,65 +1,159 @@
-import Image from "next/image";
+'use client'; // jika pakai Next.js app directory
 
-export default function Home() {
+import { useState } from "react";
+
+interface Page {
+  id: number;
+  label: string;
+}
+
+const pagesData: Page[] = [
+  { id: 1, label: "Page 1" },
+  { id: 2, label: "Page 2" },
+  { id: 3, label: "Page 3" },
+  { id: 4, label: "Page 4" },
+  { id: 5, label: "Page 5" },
+  { id: 6, label: "Page 6" },
+];
+
+export default function PagesSelector() {
+  const [selectedPages, setSelectedPages] = useState<number[]>([]);
+  const allSelected = selectedPages.length === pagesData.length;
+
+  const toggleAll = () => {
+    if (allSelected) setSelectedPages([]);
+    else setSelectedPages(pagesData.map(p => p.id));
+  };
+
+  const togglePage = (id: number) => {
+    setSelectedPages(prev =>
+      prev.includes(id) ? prev.filter(pid => pid !== id) : [...prev, id]
+    );
+  };
+
+  const handleDone = () => {
+    alert("Selected pages: " + selectedPages.join(", "));
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="card">
+      <div className="title">Pages</div>
+
+      <div className="list">
+        <div className="item">
+          <span className="label">All pages</span>
+          <input
+            type="checkbox"
+            className="checkbox"
+            checked={allSelected}
+            onChange={toggleAll}
+          />
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+
+        {pagesData.map(page => (
+          <div key={page.id} className="item">
+            <span className="label">{page.label}</span>
+            <input
+              type="checkbox"
+              className="checkbox"
+              checked={selectedPages.includes(page.id)}
+              onChange={() => togglePage(page.id)}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+          </div>
+        ))}
+      </div>
+
+      <div className="footer">
+        <button className="btn" onClick={handleDone}>
+          Done
+        </button>
+      </div>
+
+      {/* Styles bisa langsung diimport CSS global atau inline */}
+      <style jsx>{`
+        .card {
+          width: 320px;
+          height: 420px;
+          background: #fff;
+          border: 1px solid #e5e7eb;
+          border-radius: 8px;
+          display: flex;
+          flex-direction: column;
+          padding: 16px;
+        }
+        .title {
+          font-size: 14px;
+          font-weight: 500;
+          color: #111827;
+          margin-bottom: 12px;
+        }
+        .list {
+          flex: 1;
+          overflow-y: auto;
+          padding-right: 4px;
+        }
+        .item {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 10px 0;
+          border-bottom: 1px solid #e5e7eb;
+        }
+        .item:last-child {
+          border-bottom: none;
+        }
+        .label {
+          font-size: 14px;
+          color: #111827;
+        }
+        .checkbox {
+          appearance: none;
+          width: 16px;
+          height: 16px;
+          border: 1.5px solid #d1d5db;
+          border-radius: 4px;
+          cursor: pointer;
+          position: relative;
+          background: #fff;
+        }
+        .checkbox:checked {
+          background: #2563eb;
+          border-color: #2563eb;
+        }
+        .checkbox:checked::after {
+          content: "";
+          position: absolute;
+          left: 4px;
+          top: 1px;
+          width: 4px;
+          height: 8px;
+          border: solid #fff;
+          border-width: 0 2px 2px 0;
+          transform: rotate(45deg);
+        }
+        .checkbox:disabled {
+          opacity: 0.4;
+          cursor: not-allowed;
+        }
+        .footer {
+          padding-top: 12px;
+        }
+        .btn {
+          width: 100%;
+          height: 40px;
+          background: #facc15;
+          border: none;
+          border-radius: 6px;
+          font-weight: 600;
+          cursor: pointer;
+        }
+        .btn:hover {
+          filter: brightness(0.95);
+        }
+        .btn:active {
+          filter: brightness(0.9);
+        }
+      `}</style>
     </div>
   );
 }
